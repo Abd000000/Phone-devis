@@ -46,7 +46,7 @@ L'application n'a qu'un seul utilisateur, défini par variables d'environnement.
 npm run hash-password -- "ton-mot-de-passe"
 ```
 
-3. Colle le résultat dans `APP_PASSWORD_HASH` (garde les guillemets).
+3. Colle le résultat dans `APP_PASSWORD_HASH` (garde les guillemets), **en échappant chaque `$` par `\$`** (ex: `\$2a\$10\$abc...`). C'est indispensable : le hash bcrypt contient plusieurs `$`, et Next.js interprète `$xxx` dans les fichiers `.env` comme une référence à une autre variable d'environnement — sans l'échappement, le hash est silencieusement corrompu et la connexion échoue avec "Identifiants incorrects".
 4. Renseigne `SESSION_SECRET` avec une chaîne aléatoire longue (ex: `openssl rand -base64 32`).
 
 ## 4. En-tête des devis PDF
