@@ -4,6 +4,8 @@ import StatusBadge from "@/components/StatusBadge";
 import { STATUT_LABELS, STATUTS_DEVIS } from "@/lib/validation";
 import { calculerTotaux } from "@/lib/totals";
 
+export const dynamic = "force-dynamic";
+
 export default async function DashboardPage() {
   const [counts, devisRevenus, derniersDevis] = await Promise.all([
     prisma.devis.groupBy({ by: ["statut"], _count: { _all: true } }),
