@@ -1,0 +1,16 @@
+@import "tailwindcss";
+
+:root {
+  --color-brand: #2563eb;
+}
+
+body {
+  @apply bg-slate-50 text-slate-900;
+}
+
+@media print {
+  nav,
+  .no-print {
+    display: none !important;
+  }
+}

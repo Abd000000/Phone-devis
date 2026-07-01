@@ -1,0 +1,102 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum StatutDevis {
+  EN_ATTENTE
+  ACCEPTE
+  REFUSE
+  EN_REPARATION
+  REPARE
+  FACTURE
+}
+
+enum TypeLigne {
+  PIECE
+  MAIN_OEUVRE
+}
+
+model Client {
+  id            String   @id @default(cuid())
+  prenom        String
+  nom           String
+  raisonSociale String?
+  telephone     String
+  email         String?
+  adresse       String?
+  notes         String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  devis Devis[]
+
+  @@index([nom, prenom])
+  @@index([telephone])
+}
+
+model Devis {
+  id            String   @id @default(cuid())
+  numero        String   @unique
+  dateCreation  DateTime @default(now())
+  dateValidite  DateTime
+
+  clientId String
+  client   Client @relation(fields: [clientId], references: [id], onDelete: Restrict)
+
+  appareilMarque    String
+  appareilModele    String
+  appareilImei      String?
+  panneDescription  String
+
+  statut StatutDevis @default(EN_ATTENTE)
+
+  tvaActive Boolean @default(false)
+  tvaTaux   Float   @default(0)
+
+  notesInternes String?
+  notesVisibles String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  lignes         LigneDevis[]
+  statusHistory  StatusHistory[]
+
+  @@index([statut])
+  @@index([clientId])
+}
+
+model LigneDevis {
+  id            String    @id @default(cuid())
+  devisId       String
+  devis         Devis     @relation(fields: [devisId], references: [id], onDelete: Cascade)
+  designation   String
+  quantite      Float
+  prixUnitaire  Float
+  type          TypeLigne @default(PIECE)
+  ordre         Int       @default(0)
+
+  @@index([devisId])
+}
+
+model StatusHistory {
+  id        String      @id @default(cuid())
+  devisId   String
+  devis     Devis       @relation(fields: [devisId], references: [id], onDelete: Cascade)
+  statut    StatutDevis
+  changedAt DateTime    @default(now())
+
+  @@index([devisId])
+}
+
+// Compteur utilisé pour générer des numéros de devis uniques et séquentiels par année (ex: DEVIS-2026-001)
+model DevisCounter {
+  year       Int @id
+  lastNumber Int @default(0)
+}
